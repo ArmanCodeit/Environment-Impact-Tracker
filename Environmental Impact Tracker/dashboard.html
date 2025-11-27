@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://img.icons8.com/?size=100&id=BqgK6fepoh9t&format=png&color=000000">
+    <title>Environment Impact Tracker</title>
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --primary-dark: #27ae60;
+            --secondary: #3498db;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #2ecc71;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .logo-icon {
+            font-size: 28px;
+            animation: pulse 2s infinite;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            position: relative;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: var(--dark);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s forwards 0.2s;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            color: #555;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s forwards 0.4s;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(46, 204, 113, 0.4);
+        }
+        
+        .stats-section {
+            padding: 60px 0;
+            background-color: white;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 32px;
+            color: var(--dark);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: all 0.3s;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .stat-card.animate {
+            animation: fadeInUp 0.6s forwards;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .stat-label {
+            font-size: 16px;
+            color: #555;
+        }
+        
+        .tracker-section {
+            padding: 60px 0;
+        }
+        
+        .tracker-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .tracker-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .tracker-card.animate {
+            animation: fadeInUp 0.6s forwards;
+        }
+        
+        .tracker-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tracker-header {
+            padding: 20px;
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+        }
+        
+        .tracker-content {
+            padding: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .tracker-result {
+            margin-top: 20px;
+            text-align: center;
+            padding: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--dark);
+            margin-top: 10px;
+        }
+        
+        .tips-section {
+            padding: 60px 0;
+            background-color: #f0f9f4;
+        }
+        
+        .tips-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .tip-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .tip-card.animate {
+            animation: fadeInUp 0.6s forwards;
+        }
+        
+        .tip-icon {
+            font-size: 30px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .tip-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .tip-desc {
+            color: #555;
+            line-height: 1.5;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #eee;
+            border-radius: 5px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0;
+            transition: width 1s ease-in-out;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 60px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+        }
+        
+        .footer-column h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-column a {
+            color: #bbb;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            color: #bbb;
+            font-size: 14px;
+        }
+        
+        .floating-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            display: block;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 36px;
+            }
+            
+            .hero p {
+                font-size: 16px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            nav ul {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="floating-particles" id="particles"></div>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🌍</span>
+                    <span>EcoTracker</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#tracker">Tracker</a></li>
+                        <li><a href="index.html">Support</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="container">
+            <h1>Track Your Environmental Impact</h1>
+            <p>Understand and reduce your carbon footprint with our easy-to-use tracker. Small changes lead to big impacts.</p>
+            <a href="#tracker" class="btn">Start Tracking Now</a>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="container">
+            <h2 class="section-title">Our Global Impact</h2>
+            <div class="stats-grid">
+                <div class="stat-card" data-delay="0">
+                    <div class="stat-icon">🌱</div>
+                    <div class="stat-value" id="users-count">0</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+                <div class="stat-card" data-delay="200">
+                    <div class="stat-icon">🚗</div>
+                    <div class="stat-value" id="emissions-saved">0</div>
+                    <div class="stat-label">CO₂ Emissions Saved (tons)</div>
+                </div>
+                <div class="stat-card" data-delay="400">
+                    <div class="stat-icon">🌳</div>
+                    <div class="stat-value" id="trees-planted">0</div>
+                    <div class="stat-label">Trees Planted</div>
+                </div>
+                <div class="stat-card" data-delay="600">
+                    <div class="stat-icon">💧</div>
+                    <div class="stat-value" id="water-saved">0</div>
+                    <div class="stat-label">Water Saved (gallons)</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tracker-section" id="tracker">
+        <div class="container">
+            <h2 class="section-title">Track Your Impact</h2>
+            <div class="tracker-cards">
+                <div class="tracker-card" data-delay="0">
+                    <div class="tracker-header">
+                        <h3>Carbon Footprint</h3>
+                    </div>
+                    <div class="tracker-content">
+                        <div class="input-group">
+                            <label for="transportation">Daily Transportation (miles)</label>
+                            <input type="number" id="transportation" placeholder="Enter miles">
+                        </div>
+                        <div class="input-group">
+                            <label for="transport-type">Transportation Type</label>
+                            <select id="transport-type">
+                                <option value="car">Car (gasoline)</option>
+                                <option value="hybrid">Hybrid Car</option>
+                                <option value="electric">Electric Car</option>
+                                <option value="bus">Public Bus</option>
+                                <option value="train">Train</option>
+                                <option value="bike">Bicycle/Walking</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="electricity">Monthly Electricity Usage (kWh)</label>
+                            <input type="number" id="electricity" placeholder="Enter kWh">
+                        </div>
+                        <button class="btn" id="calculate-carbon">Calculate</button>
+                        <div class="tracker-result">
+                            <p>Your Carbon Footprint</p>
+                            <div class="result-value" id="carbon-result">0 lbs CO₂</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="carbon-progress"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tracker-card" data-delay="200">
+                    <div class="tracker-header">
+                        <h3>Water Usage</h3>
+                    </div>
+                    <div class="tracker-content">
+                        <div class="input-group">
+                            <label for="shower-time">Average Shower Time (minutes)</label>
+                            <input type="number" id="shower-time" placeholder="Enter minutes">
+                        </div>
+                        <div class="input-group">
+                            <label for="shower-frequency">Showers per Week</label>
+                            <input type="number" id="shower-frequency" placeholder="Enter number">
+                        </div>
+                        <div class="input-group">
+                            <label for="dishes">Dishwasher Loads per Week</label>
+                            <input type="number" id="dishes" placeholder="Enter loads">
+                        </div>
+                        <div class="input-group">
+                            <label for="laundry">Laundry Loads per Week</label>
+                            <input type="number" id="laundry" placeholder="Enter loads">
+                        </div>
+                        <button class="btn" id="calculate-water">Calculate</button>
+                        <div class="tracker-result">
+                            <p>Your Water Usage</p>
+                            <div class="result-value" id="water-result">0 gallons/week</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="water-progress"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tracker-card" data-delay="400">
+                    <div class="tracker-header">
+                        <h3>Waste Production</h3>
+                    </div>
+                    <div class="tracker-content">
+                        <div class="input-group">
+                            <label for="trash-bags">Trash Bags per Week</label>
+                            <input type="number" id="trash-bags" placeholder="Enter number">
+                        </div>
+                        <div class="input-group">
+                            <label for="recycling">Do You Recycle?</label>
+                            <select id="recycling">
+                                <option value="none">No recycling</option>
+                                <option value="some">Some recycling</option>
+                                <option value="most">Most recyclables</option>
+                                <option value="all">All possible recyclables</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="composting">Do You Compost?</label>
+                            <select id="composting">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <button class="btn" id="calculate-waste">Calculate</button>
+                        <div class="tracker-result">
+                            <p>Your Waste Production</p>
+                            <div class="result-value" id="waste-result">0 lbs/week</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="waste-progress"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tips-section" id="tips">
+        <div class="container">
+            <h2 class="section-title">Eco-Friendly Tips</h2>
+            <div class="tips-list">
+                <div class="tip-card" data-delay="0">
+                    <div class="tip-icon">💡</div>
+                    <h3 class="tip-title">Energy Saving</h3>
+                    <p class="tip-desc">Switch to LED bulbs, unplug electronics when not in use, and wash clothes in cold water to reduce energy consumption by up to 30%.</p>
+                </div>
+                <div class="tip-card" data-delay="200">
+                    <div class="tip-icon">🚿</div>
+                    <h3 class="tip-title">Water Conservation</h3>
+                    <p class="tip-desc">Install low-flow showerheads, fix leaky faucets, and collect rainwater for plants to save thousands of gallons annually.</p>
+                </div>
+                <div class="tip-card" data-delay="400">
+                    <div class="tip-icon">♻️</div>
+                    <h3 class="tip-title">Waste Reduction</h3>
+                    <p class="tip-desc">Bring reusable bags shopping, buy items with less packaging, and start composting food scraps to significantly reduce landfill waste.</p>
+                </div>
+                <div class="tip-card" data-delay="600">
+                    <div class="tip-icon">🚗</div>
+                    <h3 class="tip-title">Transportation</h3>
+                    <p class="tip-desc">Carpool, use public transit, bike for short trips, or combine errands to reduce your transportation emissions.</p>
+                </div>
+                <div class="tip-card" data-delay="800">
+                    <div class="tip-icon">🥗</div>
+                    <h3 class="tip-title">Sustainable Diet</h3>
+                    <p class="tip-desc">Eat more plant-based meals, buy local foods, and reduce food waste to lower your dietary carbon footprint.</p>
+                </div>
+                <div class="tip-card" data-delay="1000">
+                    <div class="tip-icon">🛒</div>
+                    <h3 class="tip-title">Eco Shopping</h3>
+                    <p class="tip-desc">Buy secondhand when possible, choose products with eco-certifications, and support companies with sustainable practices.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>EcoTracker</h3>
+                    <ul>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#team">Our Team</a></li>
+                        <li><a href="#careers">Careers</a></li>
+                        <li><a href="#press">Press</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#blog">Blog</a></li>
+                        <li><a href="#calculator">Carbon Calculator</a></li>
+                        <li><a href="#reports">Impact Reports</a></li>
+                        <li><a href="#research">Research</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Get Involved</h3>
+                    <ul>
+                        <li>Sumeet Kumar Sahoo</li>
+                        <li>Arman Singh</li>
+                        <li>Shailee Sharma</li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><a href="mailto:sumitkumarsahoo2930@gmail.com">sumitkumarsahoo2930@gmail.com</a></li>
+                        <li>Lovely Professional University</li>
+                        <li><a href="tel:+918144412668">+91 8144412668</a></li>
+                        <li><a href="#feedback">Feedback</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 EcoTracker. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Particle animation for header
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    const particlesCount = 50;
+
+    for (let i = 0; i < particlesCount; i++) {
+        const particle = document.createElement('span');
+        particle.className = 'particle';
+
+        // Random position, size, and animation duration
+        const size = Math.random() * 8 + 2;
+        const posX = Math.random() * 100;
+        const posY = Math.random() * 100;
+        const duration = Math.random() * 20 + 10;
+        const delay = Math.random() * 5;
+
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${posX}%`;
+        particle.style.top = `${posY}%`;
+        particle.style.opacity = Math.random() * 0.5 + 0.1;
+
+        // Add animation
+        particle.style.animation = `float ${duration}s ease-in-out ${delay}s infinite`;
+        particle.style.animationDirection = Math.random() > 0.5 ? 'alternate' : 'alternate-reverse';
+
+        // Keyframe animation
+        const keyframes = `
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(${Math.random() * 100 - 50}px, ${Math.random() * 50 - 25}px) rotate(${Math.random() * 360}deg);
+            }
+            50% {
+                transform: translate(${Math.random() * 100 - 50}px, ${Math.random() * 50 - 25}px) rotate(${Math.random() * 360}deg);
+            }
+            75% {
+                transform: translate(${Math.random() * 100 - 50}px, ${Math.random() * 50 - 25}px) rotate(${Math.random() * 360}deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+        }`;
+
+        const style = document.createElement('style');
+        style.textContent = keyframes;
+        document.head.appendChild(style);
+
+        particlesContainer.appendChild(particle);
+    }
+}
+
+// Animate stats with counter
+function animateCounter(element, target, duration = 2000, prefix = '', suffix = '') {
+    let start = 0;
+    const increment = target / 100;
+    const stepTime = Math.abs(Math.floor(duration / 100));
+
+    const timer = setInterval(() => {
+        start += increment;
+        if (start >= target) {
+            element.textContent = `${prefix}${Math.floor(target).toLocaleString()}${suffix}`;
+            clearInterval(timer);
+        } else {
+            element.textContent = `${prefix}${Math.floor(start).toLocaleString()}${suffix}`;
+        }
+    }, stepTime);
+}
+
+// Intersection Observer for scroll animations
+function setupScrollAnimations() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const delay = entry.target.getAttribute('data-delay') || 0;
+                setTimeout(() => {
+                    entry.target.classList.add('animate');
+                }, delay);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+
+    // Observe all cards with animation
+    document.querySelectorAll('.stat-card, .tracker-card, .tip-card').forEach(card => {
+        observer.observe(card);
+    });
+}
+
+// Calculate carbon footprint
+function calculateCarbonFootprint() {
+    const miles = parseFloat(document.getElementById('transportation').value) || 0;
+    const transportType = document.getElementById('transport-type').value;
+    const electricity = parseFloat(document.getElementById('electricity').value) || 0;
+
+    // Carbon factors (lbs CO2 per mile or kWh)
+    let transportFactor = 0;
+    switch (transportType) {
+        case 'car': transportFactor = 0.89; break;
+        case 'hybrid': transportFactor = 0.5; break;
+        case 'electric': transportFactor = 0.2; break;
+        case 'bus': transportFactor = 0.3; break;
+        case 'train': transportFactor = 0.15; break;
+        case 'bike': transportFactor = 0; break;
+        default: transportFactor = 0;
+    }
+
+    const electricityFactor = 0.85; // lbs CO2 per kWh
+
+    // Calculate total carbon footprint
+    const transportEmissions = miles * 30 * transportFactor; // monthly
+    const electricityEmissions = electricity * electricityFactor;
+    const totalEmissions = transportEmissions + electricityEmissions;
+
+    // Update result
+    const resultElement = document.getElementById('carbon-result');
+    resultElement.textContent = `${Math.round(totalEmissions)} lbs CO₂/month`;
+
+    // Update progress bar (assuming 1000 lbs is average)
+    const progressElement = document.getElementById('carbon-progress');
+    const percentage = Math.min((totalEmissions / 1000) * 100, 100);
+    progressElement.style.width = `${percentage}%`;
+
+    // Change color based on value
+    if (totalEmissions < 500) {
+        progressElement.style.backgroundColor = 'var(--success)';
+    } else if (totalEmissions < 1000) {
+        progressElement.style.backgroundColor = 'var(--warning)';
+    } else {
+        progressElement.style.backgroundColor = 'var(--danger)';
+    }
+
+    // Save to localStorage
+    localStorage.setItem('carbonFootprint', JSON.stringify({
+        total: Math.round(totalEmissions),
+        transport: miles,
+        transportType,
+        electricity
+    }));
+}
+
+// Calculate water usage
+function calculateWaterUsage() {
+    const showerTime = parseFloat(document.getElementById('shower-time').value) || 0;
+    const showerFrequency = parseFloat(document.getElementById('shower-frequency').value) || 0;
+    const dishesPerWeek = parseFloat(document.getElementById('dishes').value) || 0;
+    const laundryPerWeek = parseFloat(document.getElementById('laundry').value) || 0;
+
+    // Water usage factors (gallons)
+    const showerPerMinute = 2.1; // gallons per minute
+    const dishwasherLoad = 6; // gallons per load
+    const laundryLoad = 20; // gallons per load
+
+    // Calculate total water usage
+    const showerUsage = showerTime * showerPerMinute * showerFrequency;
+    const dishesUsage = dishesPerWeek * dishwasherLoad;
+    const laundryUsage = laundryPerWeek * laundryLoad;
+    const totalUsage = showerUsage + dishesUsage + laundryUsage;
+
+    // Update result
+    const resultElement = document.getElementById('water-result');
+    resultElement.textContent = `${Math.round(totalUsage)} gallons/week`;
+
+    // Update progress bar (assuming 150 gallons/week is average)
+    const progressElement = document.getElementById('water-progress');
+    const percentage = Math.min((totalUsage / 150) * 100, 100);
+    progressElement.style.width = `${percentage}%`;
+
+    // Change color based on value
+    if (totalUsage < 100) {
+        progressElement.style.backgroundColor = 'var(--success)';
+    } else if (totalUsage < 150) {
+        progressElement.style.backgroundColor = 'var(--warning)';
+    } else {
+        progressElement.style.backgroundColor = 'var(--danger)';
+    }
+
+    // Save to localStorage
+    localStorage.setItem('waterUsage', JSON.stringify({
+        total: Math.round(totalUsage),
+        showerTime,
+        showerFrequency,
+        dishesPerWeek,
+        laundryPerWeek
+    }));
+}
+
+// Calculate waste production
+function calculateWasteProduction() {
+    const trashBags = parseFloat(document.getElementById('trash-bags').value) || 0;
+    const recycling = document.getElementById('recycling').value;
+    const composting = document.getElementById('composting').value;
+
+    // Waste factors (lbs per trash bag)
+    const trashBagWeight = 10; // average lbs per bag
+
+    // Recycling and composting modifiers
+    let recyclingFactor = 1;
+    switch (recycling) {
+        case 'none': recyclingFactor = 1; break;
+        case 'some': recyclingFactor = 0.8; break;
+        case 'most': recyclingFactor = 0.5; break;
+        case 'all': recyclingFactor = 0.2; break;
+    }
+
+    const compostingFactor = composting === 'yes' ? 0.7 : 1;
+
+    // Calculate total waste
+    const totalWaste = trashBags * trashBagWeight * recyclingFactor * compostingFactor;
+
+    // Update result
+    const resultElement = document.getElementById('waste-result');
+    resultElement.textContent = `${Math.round(totalWaste)} lbs/week`;
+
+    // Update progress bar (assuming 15 lbs/week is average)
+    const progressElement = document.getElementById('waste-progress');
+    const percentage = Math.min((totalWaste / 15) * 100, 100);
+    progressElement.style.width = `${percentage}%`;
+
+    // Change color based on value
+    if (totalWaste < 10) {
+        progressElement.style.backgroundColor = 'var(--success)';
+    } else if (totalWaste < 15) {
+        progressElement.style.backgroundColor = 'var(--warning)';
+    } else {
+        progressElement.style.backgroundColor = 'var(--danger)';
+    }
+
+    // Save to localStorage
+    localStorage.setItem('wasteProduction', JSON.stringify({
+        total: Math.round(totalWaste),
+        trashBags,
+        recycling,
+        composting
+    }));
+}
+
+// Initialize stats counters
+function initializeStats() {
+    // Simulated data for global impact (could be replaced with real data)
+    animateCounter(document.getElementById('users-count'), 12500, 2000, '', ' users');
+    animateCounter(document.getElementById('emissions-saved'), 3500, 2000, '', ' tons');
+    animateCounter(document.getElementById('trees-planted'), 12000, 2000, '', ' trees');
+    animateCounter(document.getElementById('water-saved'), 500000, 2000, '', ' gallons');
+}
+
+// Load saved data
+function loadSavedData() {
+    const carbonData = JSON.parse(localStorage.getItem('carbonFootprint'));
+    if (carbonData) {
+        document.getElementById('transportation').value = carbonData.transport || '';
+        document.getElementById('transport-type').value = carbonData.transportType || 'car';
+        document.getElementById('electricity').value = carbonData.electricity || '';
+        calculateCarbonFootprint();
+    }
+
+    const waterData = JSON.parse(localStorage.getItem('waterUsage'));
+    if (waterData) {
+        document.getElementById('shower-time').value = waterData.showerTime || '';
+        document.getElementById('shower-frequency').value = waterData.showerFrequency || '';
+        document.getElementById('dishes').value = waterData.dishesPerWeek || '';
+        document.getElementById('laundry').value = waterData.laundryPerWeek || '';
+        calculateWaterUsage();
+    }
+
+    const wasteData = JSON.parse(localStorage.getItem('wasteProduction'));
+    if (wasteData) {
+        document.getElementById('trash-bags').value = wasteData.trashBags || '';
+        document.getElementById('recycling').value = wasteData.recycling || 'none';
+        document.getElementById('composting').value = wasteData.composting || 'no';
+        calculateWasteProduction();
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+    createParticles();
+    setupScrollAnimations();
+    initializeStats();
+    loadSavedData();
+
+    // Add event listeners for calculate buttons
+    document.getElementById('calculate-carbon').addEventListener('click', calculateCarbonFootprint);
+    document.getElementById('calculate-water').addEventListener('click', calculateWaterUsage);
+    document.getElementById('calculate-waste').addEventListener('click', calculateWasteProduction);
+});
+    </script>
+    </body>
+</html>
